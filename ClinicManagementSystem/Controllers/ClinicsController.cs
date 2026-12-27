@@ -1,7 +1,9 @@
 ﻿using ClinicManagementSystem.DTOs.ClinicDTOs;
+using ClinicManagementSystem.Exceptions;
 using ClinicManagementSystem.Services.Contract;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 
 //[ProduceResponseType]
 //attrbiute help in documentayion of expected response types relevant to swagger
@@ -11,6 +13,7 @@ namespace ClinicManagementSystem.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [ProducesResponseType(typeof(ProblemDetails),StatusCodes.Status500InternalServerError)]
     public class ClinicsController : ControllerBase
     {
         private readonly IClinicService _clinicService;
@@ -24,7 +27,6 @@ namespace ClinicManagementSystem.Controllers
         //GET: //BaseUrl/api/clinics
         //200 with shaping data-500
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails),StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<IEnumerable<ClinicDto>>>GetAll(CancellationToken ct)
         {
             var clincs = await _clinicService.GetAllClinicsAsync(ct);
@@ -42,7 +44,6 @@ namespace ClinicManagementSystem.Controllers
         [HttpGet("{id:int}")]//template => affect url api/clinics/id
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
 
         public async Task<ActionResult<ClinicDto>>GetById(int id,CancellationToken ct)
         {
@@ -59,21 +60,21 @@ namespace ClinicManagementSystem.Controllers
 
         [ProducesResponseType<ClinicDto>(StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ValidationProblemDetails),StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-
+        [ProducesResponseType(typeof(ProblemDetails),StatusCodes.Status409Conflict)]
 
         [HttpPost]
         public async Task<ActionResult<ClinicDto>>Create(CreateClinicDto dto,CancellationToken ct)
         {
-            var clinic = await _clinicService.CreateClinicAsync(dto, ct); //RESPONSE Body
+           var clinic = await _clinicService.CreateClinicAsync(dto, ct); //RESPONSE Body
 
-            return CreatedAtAction(nameof(GetById),new {id=clinic.Id},clinic); //Location:  // api/Clinics/6 In Response Headers
+                return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic); //Location:  // api/Clinics/6 In Response Headers
 
-            //ActionName:action that can retreive created resource
-            //Route values :values required to retreive created resource
-            //Value :Created resource that will be in body of the response
+                //ActionName:action that can retreive created resource
+                //Route values :values required to retreive created resource
+                //Value :Created resource that will be in body of the response
 
-            //Status Code =201
+                //Status Code =201
+
         }
 
 
@@ -86,12 +87,15 @@ namespace ClinicManagementSystem.Controllers
 
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+       
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+
 
         public async Task<IActionResult> Update(int id,UpdateClinicDto dto,CancellationToken ct)
         {
-            return await _clinicService.UpdateClinicAsync(id, dto, ct) ? NoContent() : NotFound();
+
+                return await _clinicService.UpdateClinicAsync(id, dto, ct) ? NoContent() : NotFound();
         }
 
         //204 -404
@@ -104,7 +108,6 @@ namespace ClinicManagementSystem.Controllers
         // 500 server error
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult>ChangeStatus(int id,UpdateClinicStatusDto dto,CancellationToken ct)
         {
@@ -117,7 +120,6 @@ namespace ClinicManagementSystem.Controllers
         // 404 not found
         // 500 server error
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
 
         public async Task<IActionResult>Delete(int id,CancellationToken ct)

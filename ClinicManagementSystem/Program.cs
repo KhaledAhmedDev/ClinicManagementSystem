@@ -1,6 +1,7 @@
 
 using ClinicManagementSystem.Contexts;
 using ClinicManagementSystem.Extensions;
+using ClinicManagementSystem.Handlers;
 using ClinicManagementSystem.Profiles;
 using ClinicManagementSystem.Repositories.Contract;
 using ClinicManagementSystem.Repositories.Implementation;
@@ -47,7 +48,7 @@ namespace ClinicManagementSystem
 
             builder.Services.AddScoped<IClinicService, ClinicService>();
             
-
+            
 
 
             builder.Services.AddAutoMapper(x =>
@@ -59,11 +60,17 @@ namespace ClinicManagementSystem
 
             builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
             builder.Services.AddScoped<IDoctorService, DoctorService>();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>().AddProblemDetails();
+            builder.Services.AddScoped<IPatientService, PatientService>();
+
 
 
             var app = builder.Build();
 
              await  app.MigrateAndSeedAsync();
+            app.UseExceptionHandler();
+            //pass response exception to registered Implementation Class:IExceptionHandler
+            //Wraps everything after it if there is an exception in response
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {

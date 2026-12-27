@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using ClinicManagementSystem.DTOs.ClinicDTOs;
 using ClinicManagementSystem.Entities;
+using ClinicManagementSystem.Exceptions;
 using ClinicManagementSystem.Repositories.Contract;
 using ClinicManagementSystem.Services.Contract;
 
@@ -38,6 +39,9 @@ namespace ClinicManagementSystem.Services.Implementation
 
             //Success Scenario [name is unique]
             //Must Handle confilct In Name 
+            if (await _clinicRepository.AnyAsync(c => c.Name == dt0.Name))
+                throw new ConflictException($"Cannot Create Clinic with Duplicated Name:{dt0.Name}");
+
 
             var clinicToCreate = _mapper.Map< Clinic>(dt0);  //detached
 
@@ -85,6 +89,9 @@ namespace ClinicManagementSystem.Services.Implementation
 
             if (clinic is null)
                 return false;
+            // Update with existing Clinic without Touching Name 
+            if (await _clinicRepository.AnyAsync(c => c.Name == dto.Name&&c.Id!=id))
+                throw new ConflictException($"Cannot Update Clinic with Duplicated Name:{dto.Name}");
 
             _mapper.Map(dto, clinic);
 
