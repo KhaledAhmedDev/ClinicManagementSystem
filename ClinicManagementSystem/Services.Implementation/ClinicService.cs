@@ -37,6 +37,7 @@ namespace ClinicManagementSystem.Services.Implementation
         {
 
             //Success Scenario [name is unique]
+            //Must Handle confilct In Name 
 
             var clinicToCreate = _mapper.Map< Clinic>(dt0);  //detached
 
