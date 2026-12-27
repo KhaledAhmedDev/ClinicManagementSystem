@@ -46,6 +46,7 @@ namespace ClinicManagementSystem
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
             builder.Services.AddScoped<IClinicService, ClinicService>();
+            
 
 
 
@@ -55,9 +56,14 @@ namespace ClinicManagementSystem
             });
 
 
+
+            builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+            builder.Services.AddScoped<IDoctorService, DoctorService>();
+
+
             var app = builder.Build();
 
-          await  app.MigrateAndSeedAsync();
+             await  app.MigrateAndSeedAsync();
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
