@@ -24,8 +24,8 @@ namespace ClinicManagementSystem.Controllers
             => Ok(await _doctorService.GetAllAsync(ct));
 
         [HttpGet("{id:int}")]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DoctorDto))]
-        [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ProblemDetails))]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         //[GET] BaseUrl/api/Doctors/{id}
         public async Task<ActionResult<DoctorDto>> GetById(int id, CancellationToken ct)
         {
